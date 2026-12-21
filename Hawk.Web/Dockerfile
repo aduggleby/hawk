@@ -33,7 +33,9 @@ COPY . .
 COPY --from=assets /src/Hawk.Web/wwwroot/css/app.css Hawk.Web/wwwroot/css/app.css
 RUN dotnet publish Hawk.Web/Hawk.Web.csproj -c Release -o /app/publish
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+# Pinned to an exact runtime patch: a cached floating `aspnet:10.0` tag kept shipping 10.0.10 (Critical CVEs).
+# Bump this on every .NET patch Tuesday and build with `docker build --pull`.
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS final
 WORKDIR /app
 # Bind explicitly to IPv4 in containers to keep inter-container connectivity predictable.
 ENV ASPNETCORE_URLS=http://0.0.0.0:8080

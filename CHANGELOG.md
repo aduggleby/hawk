@@ -6,6 +6,12 @@ The format is based on "Keep a Changelog", and this project follows Semantic Ver
 
 ## [Unreleased]
 
+## [0.17.1] - 2026-12-21
+
+### Security
+
+- The container image runs on the ASP.NET Core 10.0.16 runtime (was 10.0.10) on a current Ubuntu 24.04 base. Fixes the Critical CVE-2026-70188 and CVE-2026-88092 and the High .NET runtime, ASP.NET Core, glibc, OpenSSL, apt and shadow findings of the image scan. The runtime image is now pinned to an exact patch version.
+
 ## [0.17.0] - 2026-11-23
 
 ### Added
