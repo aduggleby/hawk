@@ -182,6 +182,7 @@ Implemented architecture:
   - Hangfire storage
   - Monitoring configuration + check history
 - Runtime base image: the final stage is pinned to an exact patch (`mcr.microsoft.com/dotnet/aspnet:10.0.16` since 0.17.1). Release images up to 0.17.0 were built from a workstation cache of the floating `aspnet:10.0` tag that was still 10.0.10 (August), so they shipped a runtime with Critical CVEs (CVE-2026-70188, CVE-2026-88092; found by the prod1 Trivy scan, infra `docs/image-scan.md`). Always build release images with `docker build --pull`, bump the pin when a new .NET patch is out, and check the built image (`docker run --rm --entrypoint printenv <image> ASPNET_VERSION`) before pushing.
+  - `Docker.Build` passes `--pull` by default (Ando after 0.9.172; older Ando reused cached base images), so the build always takes fresh base images. Do not add `WithoutPull()`.
 - The web container:
   - Multi-stage Docker build: `node:20-alpine` stage compiles Tailwind CSS, then .NET SDK stage builds the app
   - Runs as the non-root .NET user (`USER $APP_UID`, UID 1654). The image creates and chowns `/app/logs`, `/var/lib/hawk/dpkeys` and `/var/lib/hawk/keys`, so installs without volumes and fresh named volumes work. Volumes/host paths created by older (root) images must be `chown -R 1654:1654` (startup logs an error if key files are unreadable, a warning if the keys directory is not writable).
